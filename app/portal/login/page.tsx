@@ -1,7 +1,10 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { LoginForm } from "./LoginForm";
+
+export const metadata: Metadata = { title: "Client Login" };
 
 export default function LoginPage() {
   return (

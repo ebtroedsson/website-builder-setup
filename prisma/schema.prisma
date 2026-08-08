@@ -18,6 +18,10 @@ model User {
   applications Application[]
   documents    Document[]
   sessions     Session[]
+  fundingActivity FundingActivity[]
+  agreements   Agreement[]
+  notifications Notification[]
+  messages     Message[]
 }
 
 model Session {
@@ -64,6 +68,139 @@ model Document {
   size       Int
   category   String
   createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// CRM lead captured from the public Contact page.
+model Lead {
+  id             String   @id @default(cuid())
+  name           String
+  businessName   String
+  email          String
+  phone          String
+  industry       String
+  monthlyInvoices String?
+  fundingNeeded  String?
+  message        String?
+  consent        Boolean  @default(false)
+  source         String   @default("contact_page")
+  pipelineStage  String   @default("new")
+  createdAt      DateTime @default(now())
+
+  @@index([email])
+}
+
+/// Full Qualification Wizard submission: raw answers + calculated outputs.
+model QualificationResult {
+  id                     String   @id @default(cuid())
+  userId                 String?
+  companyName            String
+  industry               String
+  state                  String
+  email                  String
+  phone                  String
+  answers                String   // JSON blob of every wizard answer (business/customer/financing/needs)
+  score                  Int
+  fundingReadiness       String
+  estimatedAdvanceRateLow  Int
+  estimatedAdvanceRateHigh Int
+  estimatedFundingAmount  Float
+  riskScore              Int
+  approvalProbability    Int
+  recommendedProgram     String
+  requiredDocuments      String   // JSON array
+  nextSteps              String   // JSON array
+  reasons                String   // JSON array, plain-English explanations
+  createdAt              DateTime @default(now())
+
+  @@index([email])
+  @@index([industry])
+}
+
+/// CMS-managed testimonial, filterable by industry.
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  title     String
+  company   String
+  industry  String
+  quote     String
+  rating    Int      @default(5)
+  featured  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([industry])
+}
+
+/// CMS-managed FAQ, searchable and grouped by category.
+model FaqItem {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([category])
+}
+
+/// Client portal: one row per invoice purchased / funding event.
+model FundingActivity {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoiceNumber  String
+  customerName   String
+  invoiceAmount  Float
+  advanceRate    Float
+  advanceAmount  Float
+  feeAmount      Float
+  reserveAmount  Float
+  reserveReleased Boolean  @default(false)
+  status         String    @default("funded") // funded | reserve_released | disputed
+  fundedAt       DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Client portal: downloadable/signed agreements.
+model Agreement {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  type      String   // master_factoring_agreement | schedule | notice_of_assignment | rate_sheet
+  signedAt  DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Client portal: system notifications (funding events, document requests, etc).
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String   @default("info") // info | funding | document | message
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Client portal: secure two-way messaging with the funding team.
+model Message {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sender    String   // client | team
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
 
   @@index([userId])
 }

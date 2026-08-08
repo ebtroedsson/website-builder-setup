@@ -11,3 +11,4 @@ prisma/dev.db-journal
 uploads
 .DS_Store
 npm-debug.log*
+tsconfig.tsbuildinfo

@@ -16,19 +16,24 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/portal/login");
 
-  const [applications, documentCount] = await Promise.all([
+  const [applications, documentCount, unreadCount, fundingActivity, notifications] = await Promise.all([
     prisma.application.findMany({
       where: { OR: [{ userId: user.id }, { email: user.email }] },
       orderBy: { createdAt: "desc" },
     }),
     prisma.document.count({ where: { userId: user.id } }),
+    prisma.notification.count({ where: { userId: user.id, read: false } }),
+    prisma.fundingActivity.findMany({ where: { userId: user.id } }),
+    prisma.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 3 }),
   ]);
 
   const latest = applications[0];
+  const totalAdvanced = fundingActivity.reduce((sum, a) => sum + a.advanceAmount, 0);
+  const reserveOutstanding = fundingActivity.reduce((sum, a) => sum + (a.reserveReleased ? 0 : a.reserveAmount), 0);
 
   return (
     <>
-      <PortalNav name={user.fullName} />
+      <PortalNav name={user.fullName} unreadCount={unreadCount} />
       <main className="container-xl py-10">
         <h1 className="font-display text-2xl font-bold text-navy">Welcome back, {user.fullName.split(" ")[0]}</h1>
         <p className="mt-1 text-muted">Here&apos;s where things stand with your factoring application.</p>
@@ -104,6 +109,55 @@ export default async function DashboardPage() {
               Manage Documents
             </Link>
           </div>
+        </div>
+
+        <div className="mt-8 grid md:grid-cols-3 gap-6">
+          <div className="md:col-span-2 grid sm:grid-cols-2 gap-6">
+            <Link href="/portal/funding" className="rounded-2xl bg-white border border-navy-100 p-6 hover:shadow-card transition-shadow">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">Total advanced</p>
+              <p className="mt-2 font-display text-2xl font-bold text-navy">
+                ${totalAdvanced.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              </p>
+              <p className="mt-1 text-xs text-teal-600 font-medium">View funding activity &rarr;</p>
+            </Link>
+            <Link href="/portal/funding" className="rounded-2xl bg-white border border-navy-100 p-6 hover:shadow-card transition-shadow">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">Reserve outstanding</p>
+              <p className="mt-2 font-display text-2xl font-bold text-navy">
+                ${reserveOutstanding.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              </p>
+              <p className="mt-1 text-xs text-teal-600 font-medium">Released as customers pay &rarr;</p>
+            </Link>
+          </div>
+          <div className="rounded-2xl bg-white border border-navy-100 p-6">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">Recent notifications</p>
+              <Link href="/portal/notifications" className="text-xs font-semibold text-teal-600">View all</Link>
+            </div>
+            <ul className="mt-3 space-y-3">
+              {notifications.length === 0 && <li className="text-sm text-muted">Nothing new.</li>}
+              {notifications.map((n) => (
+                <li key={n.id} className="text-sm">
+                  <p className="font-medium text-navy">{n.title}</p>
+                  <p className="text-xs text-muted">{new Date(n.createdAt).toLocaleDateString()}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-8 grid sm:grid-cols-3 gap-4">
+          <Link href="/portal/messages" className="rounded-xl bg-navy-900 text-white p-5 hover:bg-navy-800 transition-colors">
+            <p className="font-display font-bold">Message your team</p>
+            <p className="mt-1 text-sm text-navy-200">Secure two-way messaging</p>
+          </Link>
+          <Link href="/portal/agreements" className="rounded-xl bg-navy-900 text-white p-5 hover:bg-navy-800 transition-colors">
+            <p className="font-display font-bold">Agreements</p>
+            <p className="mt-1 text-sm text-navy-200">Download signed documents</p>
+          </Link>
+          <Link href="/portal/profile" className="rounded-xl bg-navy-900 text-white p-5 hover:bg-navy-800 transition-colors">
+            <p className="font-display font-bold">Profile</p>
+            <p className="mt-1 text-sm text-navy-200">Update your contact info</p>
+          </Link>
         </div>
 
         {applications.length > 1 && (
