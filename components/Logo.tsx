@@ -10,25 +10,22 @@ export function LogoMark({ size = 40 }: { size?: number }) {
     >
       {/* Document with folded corner */}
       <path
-        d="M14 6H37L50 19V50C50 51.1 49.1 52 48 52H14C12.9 52 12 51.1 12 50V8C12 6.9 12.9 6 14 6Z"
+        d="M16 4H36L50 18V44C50 45.1 49.1 46 48 46H16C14.9 46 14 45.1 14 44V6C14 4.9 14.9 4 16 4Z"
         stroke="#0B2947"
         strokeWidth="3.2"
         strokeLinejoin="round"
       />
-      <path d="M37 6V17C37 18.1 37.9 19 39 19H50" stroke="#0B2947" strokeWidth="3.2" strokeLinejoin="round" />
-      <line x1="19" y1="26" x2="38" y2="26" stroke="#0B2947" strokeWidth="3" strokeLinecap="round" />
-      <line x1="19" y1="33" x2="34" y2="33" stroke="#0B2947" strokeWidth="3" strokeLinecap="round" />
+      <path d="M36 4V15C36 16.1 36.9 17 38 17H50" stroke="#0B2947" strokeWidth="3.2" strokeLinejoin="round" />
+      <line x1="19" y1="22" x2="40" y2="22" stroke="#0B2947" strokeWidth="3" strokeLinecap="round" />
+      <line x1="19" y1="29" x2="35" y2="29" stroke="#0B2947" strokeWidth="3" strokeLinecap="round" />
 
-      {/* Speed lines / motion under the document, feeding into an F */}
-      <line x1="2" y1="42" x2="20" y2="42" stroke="#14B8A6" strokeWidth="4" strokeLinecap="round" />
-      <line x1="2" y1="50" x2="16" y2="50" stroke="#14B8A6" strokeWidth="4" strokeLinecap="round" />
-      <line x1="2" y1="58" x2="12" y2="58" stroke="#14B8A6" strokeWidth="4" strokeLinecap="round" />
+      {/* Speed lines trailing into the F, giving the mark forward motion */}
+      <line x1="2" y1="40" x2="20" y2="40" stroke="#14B8A6" strokeWidth="4" strokeLinecap="round" />
+      <line x1="2" y1="48" x2="16" y2="48" stroke="#14B8A6" strokeWidth="4" strokeLinecap="round" />
+      <line x1="2" y1="56" x2="11" y2="56" stroke="#14B8A6" strokeWidth="4" strokeLinecap="round" />
 
-      {/* F monogram anchored bottom-left, overlapping the document */}
-      <path
-        d="M22 40H35V45H27V49.5H33.5V54.5H27V62H22V40Z"
-        fill="#0B2947"
-      />
+      {/* Bold F monogram anchored bottom-left, overlapping the document */}
+      <path d="M22 34H38V40H28V44H34V50H28V62H22V34Z" fill="#0B2947" />
     </svg>
   );
 }
