@@ -1,7 +1,10 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { RegisterForm } from "./RegisterForm";
+
+export const metadata: Metadata = { title: "Create Your Client Portal Account" };
 
 export default function RegisterPage() {
   return (

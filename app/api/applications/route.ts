@@ -4,6 +4,7 @@ import { applicationSchema } from "@/lib/validations";
 import { qualifyApplication, TIER_LABELS, TIER_DESCRIPTIONS } from "@/lib/qualify";
 import { getCurrentUser } from "@/lib/session";
 import { rateLimit } from "@/lib/rateLimit";
+import { notifySalesTeam, sendApplicantConfirmation, tagLeadByIndustry, assignPipelineStage } from "@/lib/notifications";
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
@@ -49,6 +50,21 @@ export async function POST(request: NextRequest) {
       qualificationReasons: JSON.stringify(qualification.reasons),
     },
   });
+
+  tagLeadByIndustry(data.industry, application.id);
+  assignPipelineStage(application.id, qualification.tier === "strong" || qualification.tier === "likely" ? "qualified" : "review");
+  notifySalesTeam(`New application: ${data.businessName}`, {
+    id: application.id,
+    tier: qualification.tier,
+    score: qualification.score,
+    amountToFactor: data.amountToFactor,
+    contact: { name: `${data.firstName} ${data.lastName}`, email: data.email, phone: data.phone },
+  });
+  sendApplicantConfirmation(
+    data.email,
+    "Your FactorNexa application",
+    `Hi ${data.firstName}, we received your application (${TIER_LABELS[qualification.tier]}). A funding specialist will follow up shortly.`
+  );
 
   return NextResponse.json({
     id: application.id,

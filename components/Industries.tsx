@@ -1,15 +1,6 @@
+import Link from "next/link";
 import { Reveal } from "./Reveal";
-
-const INDUSTRIES = [
-  { icon: "🚛", name: "Freight & Trucking", limit: "Up to $500K/mo" },
-  { icon: "👥", name: "Staffing Agencies", limit: "Up to $2M/mo" },
-  { icon: "🏗️", name: "Construction", limit: "Up to $1M/mo" },
-  { icon: "🏛️", name: "Government Contractors", limit: "Up to $5M/mo" },
-  { icon: "⚙️", name: "Manufacturing", limit: "Up to $3M/mo" },
-  { icon: "🏥", name: "Healthcare", limit: "Up to $1M/mo" },
-  { icon: "🖥️", name: "IT Services", limit: "Up to $500K/mo" },
-  { icon: "🌾", name: "Agriculture", limit: "Up to $2M/mo" },
-];
+import { INDUSTRIES } from "@/lib/content/industries";
 
 export function Industries() {
   return (
@@ -23,15 +14,24 @@ export function Industries() {
         </Reveal>
 
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {INDUSTRIES.map((ind) => (
-            <Reveal key={ind.name}>
-              <div className="rounded-2xl border border-navy-100 p-6 text-center hover:border-teal-300 hover:shadow-card transition-all">
+          {INDUSTRIES.slice(0, 8).map((ind) => (
+            <Reveal key={ind.slug}>
+              <Link
+                href={`/industries/${ind.slug}`}
+                className="block rounded-2xl border border-navy-100 p-6 text-center hover:border-teal-300 hover:shadow-card transition-all"
+              >
                 <span className="text-3xl">{ind.icon}</span>
                 <h3 className="mt-3 font-display font-bold text-navy">{ind.name}</h3>
-                <p className="mt-1 text-xs font-medium text-teal-600">{ind.limit}</p>
-              </div>
+                <p className="mt-1 text-xs font-medium text-teal-600">{ind.monthlyLimit}</p>
+              </Link>
             </Reveal>
           ))}
+        </div>
+
+        <div className="mt-8 text-center">
+          <Link href="/industries" className="text-sm font-semibold text-teal-600 hover:text-teal-700 transition-colors">
+            View all 12 industries we serve &rarr;
+          </Link>
         </div>
       </div>
     </section>
