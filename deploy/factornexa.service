@@ -1,0 +1,36 @@
+# systemd unit for running FactorNexa directly on a VPS (no Docker).
+#
+# Install:
+#   sudo cp deploy/factornexa.service /etc/systemd/system/factornexa.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now factornexa
+#
+# Assumes the app is deployed to /opt/factornexa (built with `npm ci && npm run build`,
+# migrations applied with `npx prisma migrate deploy`) and runs as a dedicated,
+# unprivileged `factornexa` user (`sudo useradd --system --create-home factornexa`).
+# Secrets live in /opt/factornexa/.env — see .env.example — with 0600 permissions.
+
+[Unit]
+Description=FactorNexa web app
+After=network.target
+
+[Service]
+Type=simple
+User=factornexa
+Group=factornexa
+WorkingDirectory=/opt/factornexa
+EnvironmentFile=/opt/factornexa/.env
+ExecStart=/usr/bin/npm run start
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/factornexa/data
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

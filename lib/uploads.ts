@@ -1,7 +1,12 @@
 import path from "path";
 import { mkdir } from "fs/promises";
 
-export const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
+// Defaults to ./uploads for local dev. In production (Docker/VPS), set
+// UPLOAD_DIR to a path on a persistent volume — the app directory itself
+// may be replaced wholesale on every deploy.
+export const UPLOAD_ROOT = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(process.cwd(), "uploads");
 
 export const ALLOWED_MIME_TYPES: Record<string, string> = {
   "application/pdf": "pdf",

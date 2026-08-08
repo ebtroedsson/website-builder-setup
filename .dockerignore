@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+dist
+.git
+.env
+.env.local
+*.db
+*.db-journal
+prisma/dev.db
+prisma/dev.db-journal
+uploads
+data
+npm-debug.log*
+.DS_Store
+website-builder-setup

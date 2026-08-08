@@ -32,6 +32,11 @@ npm run dev
 
 Visit `http://localhost:3000`.
 
+### Deploying
+
+See [DEPLOY.md](./DEPLOY.md) for self-hosting on your own infrastructure — Docker Compose or a bare VPS
+with systemd + Nginx, including persistent storage and TLS setup.
+
 ### Environment variables
 
 | Variable | Purpose |

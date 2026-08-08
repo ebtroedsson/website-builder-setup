@@ -1,0 +1,35 @@
+# Example Nginx reverse proxy for FactorNexa, terminating TLS and forwarding
+# to the Node app on 127.0.0.1:3000 (systemd) or the Docker container's
+# published port. Adjust server_name and certificate paths for your domain.
+#
+# Get certificates with certbot first:
+#   sudo certbot --nginx -d factornexa.example.com
+# (certbot will rewrite the ssl_certificate lines below for you)
+
+server {
+    listen 80;
+    server_name factornexa.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name factornexa.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/factornexa.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/factornexa.example.com/privkey.pem;
+
+    # Document uploads can be several MB — match MAX_UPLOAD_BYTES.
+    client_max_body_size 20m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
