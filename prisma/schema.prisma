@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  fullName     String
+  businessName String?
+  phone        String?
+  createdAt    DateTime      @default(now())
+  applications Application[]
+  documents    Document[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Application {
+  id                    String   @id @default(cuid())
+  userId                String?
+  user                  User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  firstName             String
+  lastName              String
+  businessName          String
+  email                 String
+  phone                 String
+  industry              String
+  yearsInBusiness       String
+  amountToFactor        Float
+  monthlyVolume         Float?
+  paymentTerms          String
+  notes                 String?
+  status                String   @default("new")
+  qualificationScore    Int
+  qualificationTier     String
+  qualificationReasons  String
+  createdAt             DateTime @default(now())
+
+  @@index([userId])
+  @@index([email])
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename   String
+  storedName String   @unique
+  mimeType   String
+  size       Int
+  category   String
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
